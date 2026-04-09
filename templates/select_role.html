@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Navigation Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3 px-3">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+        <i class="fas fa-arrow-left me-2"></i>Go Back
+    </button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-home me-2"></i>Home
+    </a>
+</div>
+
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-12">
+        <div class="glass-card floating-card">
+            <div class="card-body p-5">
+                <h1 class="display-4 fw-bold gradient-text mb-2 text-center">Select Your Target Role</h1>
+                <p class="lead text-center" style="color: var(--text-light);">
+                    Choose the position you're preparing for to get personalized interview questions and resume feedback
+                </p>
+
+                <!-- Search Filter -->
+                <div class="mb-4 mt-4">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" id="roleSearch" class="form-control" placeholder="Search roles..." 
+                               style="border: 1px solid var(--border-color);">
+                    </div>
+                </div>
+
+                <!-- Roles Grid -->
+                <div class="row g-3" id="rolesGrid">
+                    <!-- Roles will be populated by JavaScript -->
+                </div>
+
+                <!-- Selected Role Display -->
+                <div id="selectedRoleDiv" class="mt-4 p-3 rounded-3" style="background: var(--light-primary); display: none;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-0" style="color: var(--text-light);">Selected Role:</p>
+                            <h5 class="mb-0 fw-bold" id="selectedRoleName"></h5>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="clearSelection()">Change</button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-5">
+                    <button type="button" class="btn btn-lg px-5 py-3" id="proceedBtn" 
+                            style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+                                   color: white; display: none;"
+                            onclick="proceedWithRole()">
+                        <i class="fas fa-arrow-right me-2"></i>Proceed to Resume Upload
+                    </button>
+                    <p class="mt-3" style="color: var(--text-light);">
+                        No role selected yet. Pick one to continue.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.role-card {
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.role-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 16px rgba(168, 85, 247, 0.15);
+}
+
+.role-card.selected {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(6, 182, 212, 0.1));
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 16px rgba(168, 85, 247, 0.25);
+}
+
+.role-card i {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+}
+
+.role-card h6 {
+    color: var(--text-dark);
+    font-weight: 600;
+    margin: 0;
+}
+
+.role-card p {
+    color: var(--text-light);
+    font-size: 0.85rem;
+    margin: 5px 0 0 0;
+}
+</style>
+
+<script>
+// Comprehensive role list with icons and descriptions
+const roles = [
+    { name: "Python Developer", icon: "fab fa-python", category: "Backend" },
+    { name: "Data Scientist", icon: "fas fa-chart-bar", category: "Data" },
+    { name: "Frontend Developer", icon: "fab fa-react", category: "Frontend" },
+    { name: "Backend Developer", icon: "fas fa-server", category: "Backend" },
+    { name: "Full Stack Developer", icon: "fas fa-layer-group", category: "Backend" },
+    { name: "Machine Learning Engineer", icon: "fas fa-brain", category: "ML" },
+    { name: "DevOps Engineer", icon: "fas fa-cube", category: "DevOps" },
+    { name: "Cloud Engineer", icon: "fas fa-cloud", category: "Cloud" },
+    { name: "Digital Marketer", icon: "fas fa-bullhorn", category: "Marketing" },
+    { name: "Manager", icon: "fas fa-users", category: "Management" },
+    { name: "Java Developer", icon: "fab fa-java", category: "Backend" },
+    { name: "C++ Developer", icon: "fas fa-code", category: "Backend" },
+    { name: "Mobile App Developer (Android/iOS)", icon: "fas fa-mobile-alt", category: "Mobile" },
+    { name: "QA Engineer", icon: "fas fa-vial", category: "QA" },
+    { name: "Security Engineer", icon: "fas fa-shield-alt", category: "Security" },
+    { name: "Data Engineer", icon: "fas fa-database", category: "Data" },
+    { name: "AI Engineer", icon: "fas fa-microchip", category: "ML" },
+    { name: "UI/UX Designer (Tech-related)", icon: "fas fa-palette", category: "Design" },
+    { name: "Database Administrator", icon: "fas fa-database", category: "Database" },
+    { name: "Network Engineer", icon: "fas fa-network-wired", category: "Network" },
+    { name: "Embedded Software Engineer", icon: "fas fa-microchip", category: "Embedded" },
+    { name: "Game Developer", icon: "fas fa-gamepad", category: "Gaming" },
+    { name: "Blockchain Developer", icon: "fas fa-link", category: "Blockchain" },
+    { name: "Site Reliability Engineer (SRE)", icon: "fas fa-heartbeat", category: "DevOps" },
+    { name: "Frontend Framework Specialists (Angular, Vue)", icon: "fas fa-code", category: "Frontend" },
+    { name: "ERP Developer", icon: "fas fa-industry", category: "Enterprise" },
+    { name: "Salesforce Developer", icon: "fas fa-cloud", category: "CRM" },
+    { name: "Robotics Engineer", icon: "fas fa-robot", category: "Robotics" },
+    { name: "System Analyst", icon: "fas fa-chart-line", category: "Analysis" },
+    { name: "Firmware Engineer", icon: "fas fa-microchip", category: "Embedded" },
+    { name: "AR/VR Developer", icon: "fas fa-vr-cardboard", category: "XR" },
+    { name: "Test Automation Engineer", icon: "fas fa-vial", category: "QA" },
+    { name: "Business Intelligence Developer", icon: "fas fa-chart-pie", category: "BI" },
+    { name: "API Developer", icon: "fas fa-plug", category: "Backend" },
+    { name: "SAP Consultant", icon: "fas fa-industry", category: "Enterprise" },
+    { name: "Site Architect (Web Applications)", icon: "fas fa-building", category: "Architecture" },
+    { name: "Python Automation Engineer", icon: "fab fa-python", category: "Automation" }
+];
+
+let selectedRole = null;
+
+function renderRoles(filter = '') {
+    const grid = document.getElementById('rolesGrid');
+    grid.innerHTML = '';
+    
+    const filtered = roles.filter(role => 
+        role.name.toLowerCase().includes(filter.toLowerCase())
+    );
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center"><p style="color: var(--text-light);">No roles found. Try a different search.</p></div>';
+        return;
+    }
+    
+    filtered.forEach(role => {
+        const col = document.createElement('div');
+        col.className = 'col-md-4 col-sm-6';
+        col.innerHTML = `
+            <div class="role-card" onclick="selectRole('${role.name}')">
+                <i class="${role.icon}"></i>
+                <h6>${role.name}</h6>
+                <p>${role.category}</p>
+            </div>
+        `;
+        grid.appendChild(col);
+    });
+}
+
+function selectRole(roleName) {
+    selectedRole = roleName;
+    
+    // Update UI
+    document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    event.currentTarget.classList.add('selected');
+    
+    // Show selected role and proceed button
+    document.getElementById('selectedRoleDiv').style.display = 'block';
+    document.getElementById('selectedRoleName').textContent = roleName;
+    document.getElementById('proceedBtn').style.display = 'inline-block';
+    document.querySelector('p.mt-3').style.display = 'none';
+}
+
+function clearSelection() {
+    selectedRole = null;
+    document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    document.getElementById('selectedRoleDiv').style.display = 'none';
+    document.getElementById('proceedBtn').style.display = 'none';
+    document.querySelector('p.mt-3').style.display = 'block';
+}
+
+function proceedWithRole() {
+    if (selectedRole) {
+        // Store selected role in sessionStorage for next page
+        sessionStorage.setItem('selectedRole', selectedRole);
+        window.location.href = "{{ url_for('resume_upload') }}";
+    } else {
+        alert('Please select a role first');
+    }
+}
+
+// Search functionality
+document.getElementById('roleSearch').addEventListener('input', (e) => {
+    renderRoles(e.target.value);
+});
+
+// Initial render
+document.addEventListener('DOMContentLoaded', () => {
+    renderRoles();
+});
+</script>
+{% endblock %}

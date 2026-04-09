@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Navigation Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3 px-3">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+        <i class="fas fa-arrow-left me-2"></i>Go Back
+    </button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-home me-2"></i>Home
+    </a>
+</div>
+
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-10">
+        <!-- Progress Bar -->
+        <div class="mb-4">
+            <div class="progress" style="height: 6px; background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border-color);">
+                <div class="progress-bar" style="width: 50%; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));">
+                </div>
+            </div>
+            <small style="color: var(--text-light);">Step 2 of 3: Upload & Analyze Resume</small>
+        </div>
+
+        <div class="glass-card floating-card">
+            <div class="card-body p-5">
+                <h1 class="display-5 fw-bold gradient-text mb-2">Upload Your Resume</h1>
+                <p class="lead mb-4" style="color: var(--text-light);">
+                    Upload your resume to get personalized ATS score, role alignment analysis, and improvement suggestions
+                </p>
+
+                <div id="uploadSection">
+                    <!-- Selected Role Display -->
+                    <div class="alert alert-light border-2 mb-4" style="border-color: var(--primary-color); background: var(--light-primary);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle" style="color: var(--primary-color); font-size: 1.5rem; margin-right: 15px;"></i>
+                            <div>
+                                <small style="color: var(--text-light);">Target Role:</small>
+                                <h6 class="mb-0" id="selectedRoleDisplay" style="color: var(--text-dark);"></h6>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Area -->
+                    <div class="upload-zone p-5 rounded-4 text-center mb-4" style="border: 2px dashed var(--border-color); background: var(--light-primary); cursor: pointer; transition: all 0.3s ease;"
+                         id="dropZone">
+                        <input type="file" id="resumeFile" name="resume" class="form-control d-none" 
+                               accept=".pdf,.docx,.txt" />
+                        
+                        <div class="upload-icon mb-3">
+                            <i class="fas fa-file-upload fa-3x" style="color: var(--primary-color);"></i>
+                        </div>
+                        
+                        <h5 class="fw-bold mb-2">Drop your resume here or click to upload</h5>
+                        <p style="color: var(--text-light);">Supported formats: PDF, DOCX, TXT (Max 16MB)</p>
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-3" onclick="document.getElementById('resumeFile').click()">
+                            <i class="fas fa-folder-open me-2"></i>Browse Files
+                        </button>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" style="display: none; background: var(--card-bg); padding: 15px; border-radius: 8px; border-left: 4px solid var(--primary-color); margin-bottom: 20px;">
+                        <p class="mb-0" style="color: var(--text-light);">
+                            <i class="fas fa-file me-2"></i>
+                            <span id="fileName">file.pdf</span>
+                        </p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center">
+                        <button type="button" class="btn btn-lg px-5 py-3" id="uploadBtn" style="display: none;
+                                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+                                color: white;" onclick="uploadResume()">
+                            <i class="fas fa-upload me-2"></i>Analyze Resume
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingSection" style="display: none; text-align: center; padding: 40px;">
+                    <div class="spinner-border" role="status" style="color: var(--primary-color); width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-4 fw-bold" style="color: var(--text-dark);">Analyzing your resume...</p>
+                    <small style="color: var(--text-light);">This may take a few moments</small>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" style="display: none;">
+                    <!-- ATS Score -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;">
+                                <div class="card-body text-center p-4">
+                                    <h6 style="color: var(--text-light); font-size: 0.9rem;">ATS SCORE</h6>
+                                    <div style="margin: 20px 0;">
+                                        <div class="progress" style="height: 8px; background: var(--light-primary);">
+                                            <div class="progress-bar" id="atsProgressBar" 
+                                                 style="background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); width: 75%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h2 class="fw-bold gradient-text" id="atsScore">75</h2>
+                                    <small style="color: var(--text-light);" id="atsStatus">Good Alignment</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;">
+                                <div class="card-body text-center p-4">
+                                    <h6 style="color: var(--text-light); font-size: 0.9rem;">MATCHED SKILLS</h6>
+                                    <div style="margin: 20px 0;">
+                                        <h2 class="fw-bold gradient-text" id="matchedSkillsCount">5</h2>
+                                    </div>
+                                    <small style="color: var(--text-light);" id="skillsList">python, django, flask, pandas, numpy</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role-Specific Feedback -->
+                    <div class="card mb-4" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; border-left: 4px solid var(--accent-color);">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-lightbulb me-2" style="color: var(--accent-color);"></i>Resume Analysis for <span id="roleNameDisplay">Selected Role</span>
+                            </h5>
+                            <div id="feedbackContent">
+                                <!-- Feedback will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Improvement Suggestions -->
+                    <div class="card mb-4" style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; border-left: 4px solid var(--primary-color);">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">
+                                <i class="fas fa-magic me-2" style="color: var(--primary-color);"></i>Suggested Improvements
+                            </h5>
+                            <div id="suggestionsContent">
+                                <!-- Suggestions will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row mt-5">
+                        <div class="col-md-6 mb-3">
+                            <button type="button" class="btn btn-outline-secondary btn-lg w-100 py-3" onclick="uploadAgain()">
+                                <i class="fas fa-redo me-2"></i>Upload Different Resume
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <button type="button" class="btn btn-lg w-100 py-3" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;"
+                                    onclick="proceedToInterview()">
+                                <i class="fas fa-arrow-right me-2"></i>Proceed to Interview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div id="errorSection" style="display: none; text-align: center; padding: 40px;">
+                    <div style="color: #dc3545; font-size: 3rem; margin-bottom: 20px;">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h5 style="color: #dc3545;">Upload Failed</h5>
+                    <p id="errorMessage" style="color: var(--text-light);"></p>
+                    <button type="button" class="btn btn-outline-danger mt-3" onclick="resetUpload()">
+                        <i class="fas fa-redo me-2"></i>Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.upload-zone:hover {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), rgba(6, 182, 212, 0.05));
+    transform: translateY(-2px);
+}
+
+.feedback-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    background: var(--light-primary);
+    border-radius: 8px;
+    border-left: 3px solid var(--primary-color);
+}
+
+.suggestion-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item strong {
+    color: var(--primary-color);
+}
+</style>
+
+<script>
+let selectedRole = sessionStorage.getItem('selectedRole') || 'Software Developer';
+let resumeFile = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('selectedRoleDisplay').textContent = selectedRole;
+    document.getElementById('roleNameDisplay').textContent = selectedRole;
+    
+    // Drag and drop
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('resumeFile');
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--primary-color)';
+        dropZone.style.background = 'rgba(168, 85, 247, 0.1)';
+    });
+    
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = 'var(--border-color)';
+        dropZone.style.background = 'var(--light-primary)';
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--border-color)';
+        dropZone.style.background = 'var(--light-primary)';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+});
+
+function handleFileSelect(file) {
+    const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    
+    if (!allowedTypes.includes(file.type)) {
+        alert('Please upload a PDF, DOCX, or TXT file');
+        return;
+    }
+    
+    resumeFile = file;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileInfo').style.display = 'block';
+    document.getElementById('uploadBtn').style.display = 'inline-block';
+}
+
+function uploadResume() {
+    if (!resumeFile) {
+        alert('Please select a file first');
+        return;
+    }
+    
+    // Show loading
+    document.getElementById('uploadSection').style.display = 'none';
+    document.getElementById('loadingSection').style.display = 'block';
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('errorSection').style.display = 'none';
+    
+    // Upload
+    const formData = new FormData();
+    formData.append('resume', resumeFile);
+    formData.append('selected_role', selectedRole);
+    
+    fetch("{{ url_for('upload_resume') }}", {
+        method: 'POST',
+        body: formData
+    })
+    .then(resp => resp.json())
+    .then(data => {
+        if (data.success) {
+            displayResults(data);
+        } else {
+            showError(data.error || 'Unknown error occurred');
+        }
+    })
+    .catch(err => {
+        showError('Failed to upload resume: ' + err.message);
+    });
+}
+
+function displayResults(data) {
+    // Update ATS score
+    const atsScore = data.ats_score;
+    document.getElementById('atsScore').textContent = atsScore;
+    document.getElementById('atsProgressBar').style.width = atsScore + '%';
+    
+    // Update ATS status
+    let status = '';
+    if (atsScore >= 80) status = 'Excellent Alignment';
+    else if (atsScore >= 60) status = 'Good Alignment';
+    else if (atsScore >= 40) status = 'Fair Alignment';
+    else status = 'Needs Improvement';
+    document.getElementById('atsStatus').textContent = status;
+    
+    // Update matched skills
+    const skills = data.matched_skills.split(', ').filter(s => s.trim());
+    document.getElementById('matchedSkillsCount').textContent = skills.length;
+    document.getElementById('skillsList').textContent = data.matched_skills;
+    
+    // Show feedback
+    const feedbackLines = data.resume_feedback || ['Resume analysis complete.'];
+    let feedbackHTML = '';
+    feedbackLines.forEach((line, idx) => {
+        feedbackHTML += `<div class="feedback-item"><p class="mb-0">${line}</p></div>`;
+    });
+    document.getElementById('feedbackContent').innerHTML = feedbackHTML;
+    
+    // Show suggestions (create dummy suggestions based on ATS score)
+    let suggestionsHTML = '';
+    if (atsScore < 100) {
+        suggestionsHTML += '<div class="suggestion-item"><strong>✓ Add relevant keywords:</strong> Include more role-specific technologies and frameworks.</div>';
+        suggestionsHTML += '<div class="suggestion-item"><strong>✓ Enhance project descriptions:</strong> Add measurable impact and results for each project.</div>';
+        suggestionsHTML += '<div class="suggestion-item"><strong>✓ Improve formatting:</strong> Use clear section headers and bullet points for readability.</div>';
+        
+        if (atsScore < 60) {
+            suggestionsHTML += '<div class="suggestion-item"><strong>✓ Add certifications:</strong> Include relevant certifications and achievements.</div>';
+            suggestionsHTML += '<div class="suggestion-item"><strong>✓ Quantify achievements:</strong> Use numbers and metrics to showcase impact.</div>';
+        }
+    }
+    document.getElementById('suggestionsContent').innerHTML = suggestionsHTML;
+    
+    // Show results
+    document.getElementById('uploadSection').style.display = 'none';
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('errorSection').style.display = 'none';
+}
+
+function showError(message) {
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('uploadSection').style.display = 'none';
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('errorSection').style.display = 'block';
+}
+
+function uploadAgain() {
+    resetUpload();
+    document.getElementById('uploadSection').style.display = 'block';
+}
+
+function resetUpload() {
+    resumeFile = null;
+    document.getElementById('resumeFile').value = '';
+    document.getElementById('fileInfo').style.display = 'none';
+    document.getElementById('uploadBtn').style.display = 'none';
+    document.getElementById('uploadSection').style.display = 'block';
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('errorSection').style.display = 'none';
+}
+
+function proceedToInterview() {
+    // Redirect to interview page
+    window.location.href = "{{ url_for('interview') }}";
+}
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Navigation Bar -->
+<div class="d-flex justify-content-end align-items-center mb-4 mt-3 px-3 gap-2">
+    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+    </a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-user-plus me-2"></i>Register
+    </a>
+</div>
+
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row align-items-center mt-5 mb-5">
+        <div class="col-md-6">
+            <h1 class="display-4 fw-bold gradient-text mb-4">
+                Welcome to AssessIQ
+            </h1>
+            <h3 class="h4 mb-4" style="color: var(--text-light);">
+                AI-Powered Virtual Interview Platform
+            </h3>
+            <p class="lead mb-4" style="color: var(--text-light); line-height: 1.8;">
+                Prepare for your next job interview with cutting-edge AI technology. Get personalized resume feedback, ATS scoring, aptitude testing, and realistic interview practice.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 text-center">
+            <img src="{{ url_for('static', filename='images/assessiq-logo.png') }}"
+                 alt="AssessIQ"
+                 class="img-fluid"
+                 width="350">
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5 gradient-text">Key Features</h2>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <div class="text-center mb-3">
+                    <i class="fas fa-file-alt fa-3x" style="color: var(--primary-color);"></i>
+                </div>
+                <h5 class="fw-bold text-center mb-3">Resume Analysis</h5>
+                <p style="color: var(--text-light);">
+                    Get ATS scores, role-specific feedback, and improvement suggestions to make your resume stand out.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <div class="text-center mb-3">
+                    <i class="fas fa-brain fa-3x" style="color: var(--secondary-color);"></i>
+                </div>
+                <h5 class="fw-bold text-center mb-3">Aptitude Testing</h5>
+                <p style="color: var(--text-light);">
+                    Test your logical reasoning and general aptitude with carefully curated question sets.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="glass-card p-4 h-100">
+                <div class="text-center mb-3">
+                    <i class="fas fa-microphone fa-3x" style="color: var(--accent-color);"></i>
+                </div>
+                <h5 class="fw-bold text-center mb-3">AI Interviews</h5>
+                <p style="color: var(--text-light);">
+                    Practice with AI-driven interviews tailored to your role with real-time emotion analysis.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <div class="row mt-5 mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5 gradient-text">About AssessIQ</h2>
+        </div>
+
+        <div class="col-lg-10 mx-auto">
+            <div class="glass-card p-5 mb-5">
+                <h4 class="fw-bold mb-3">What is AssessIQ?</h4>
+                <p class="mb-3" style="color: var(--text-light); line-height: 1.8;">
+                    AssessIQ is an AI-powered recruitment assistance platform designed to simulate real-world hiring environments. 
+                    The platform helps candidates evaluate interview readiness through comprehensive resume analysis, aptitude testing, 
+                    AI-driven interviews, and emotion-based performance insights.
+                </p>
+                <p style="color: var(--text-light); line-height: 1.8;">
+                    Whether you're preparing for your first interview or a senior-level position, AssessIQ provides personalized 
+                    guidance and practice to help you succeed in your job search.
+                </p>
+            </div>
+
+            <!-- Team Section -->
+            <div class="mb-5">
+                <h4 class="fw-bold mb-4">Meet the Team</h4>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4 text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-user-circle fa-4x" style="color: var(--primary-color);"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Shreyas Pralhad Joshi</h5>
+                            <p class="mb-2" style="color: var(--text-light);">Team Lead & AIML Specialist</p>
+                            <p style="color: var(--text-light); font-size: 0.95rem;">
+                                <i class="fas fa-envelope me-2"></i>shreyaspralhadjoshi@gmail.com
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="glass-card p-4 text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-user-circle fa-4x" style="color: var(--secondary-color);"></i>
+                            </div>
+                            <h5 class="fw-bold mb-2">Abhishek S</h5>
+                            <p class="mb-2" style="color: var(--text-light);">Frontend Developer</p>
+                            <p style="color: var(--text-light); font-size: 0.95rem;">
+                                <i class="fas fa-envelope me-2"></i>abhishek.sram25@gmail.com
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="glass-card p-5 text-center">
+                <h3 class="fw-bold mb-3">Ready to Get Started?</h3>
+                <p class="mb-4" style="color: var(--text-light);">
+                    Join thousands of candidates preparing for their dream jobs
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px var(--shadow-color);
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 48px var(--shadow-color);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 col-lg-6 col-xl-6">
+        <div class="glass-card p-5">
+
+            <h2 class="text-center mb-2 gradient-text">
+                Welcome Back
+            </h2>
+            <p class="text-center" style="color: var(--text-light); margin-bottom: 30px;">
+                Sign in to your AssessIQ account
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <div class="mb-4">
+                    <label for="username" class="form-label fw-medium">
+                        Username
+                    </label>
+                    <input type="text" class="form-control form-control-lg" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-medium">
+                        Password
+                    </label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </button>
+
+                <div class="text-center">
+                    <p style="color: var(--text-light); margin-bottom: 10px;">
+                        Don't have an account?
+                    </p>
+                    <a href="{{ url_for('register') }}" class="text-decoration-none fw-medium btn btn-outline-primary w-100 py-2">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px var(--shadow-color);
+}
+
+.form-control, .form-select {
+    background: var(--glass-input-bg, rgba(255, 255, 255, 0.1));
+    border: 1px solid var(--border-color);
+    color: var(--text-dark);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background: var(--card-bg);
+    border-color: var(--primary-color);
+    color: var(--text-dark);
+    box-shadow: 0 0 0 0.2rem rgba(168, 85, 247, 0.15);
+}
+
+.form-control::placeholder {
+    color: var(--text-light);
+}
+</style>
+{% endblock %}
