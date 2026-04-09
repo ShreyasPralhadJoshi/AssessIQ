@@ -1,0 +1,55 @@
+# Virtual environments
+.venv
+venv
+env
+ENV
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.pytest_cache
+.coverage
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment files (use Vercel secret management)
+.env
+.env.local
+.env.*.local
+
+# Git files
+.git
+.gitignore
+
+# Node modules (if any)
+node_modules
+
+# Database files (SQLite won't persist)
+*.db
+instance/
+
+# Unnecessary documentation
+docs/
+*.md
+CONTRIBUTING.md
+TROUBLESHOOTING.md
+DEPLOYMENT_CHECKLIST.md
+DOCUMENTATION_INDEX.md
+
+# Test files
+tests/
+test_*.py
+
+# Temporary files
+uploads/
+temp/
+tmp/
+*.tmp
